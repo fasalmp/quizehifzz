@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hifz College Quiz Portal</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font import for a cleaner look */
+        @import url('https://docs.google.com/forms/d/e/1FAIpQLScRKU3l0f9iG22pJPiH9sb3YPW_1JIiHWe8OVJI1zmikI0WEQ/viewform?usp=dialog');
+        
+        :root {
+            --primary-green: #047857; /* Emerald Green */
+            --light-green: #F0FDF4; /* Green 50 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-green);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Utility for smooth transitions between views */
+        .page-transition {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .page-transition.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Logo -->
+    <header class="py-6 bg-white shadow-md">
+        <div class="max-w-xl mx-auto px-4 flex items-center justify-center">
+            <!-- Simple logo or icon representing Islamic learning -->
+            <svg class="w-8 h-8 text-white mr-2 p-1 rounded-full bg-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.465 9.177 5 7.5 5S4.168 5.465 3 6.253v13C4.168 18.465 5.823 18 7.5 18s3.332.465 4.5 1.247m0-13C13.168 5.465 14.823 5 16.5 5s3.332.465 4.5 1.253v13C19.832 18.465 18.177 18 16.5 18s-3.332.465-4.5 1.247"></path>
+            </svg>
+            <h1 class="text-3xl font-extrabold text-gray-800">Hifz College</h1>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div id="app-container" class="w-full max-w-md">
+
+            <!-- 1. Home Page View -->
+            <section id="home-view" class="card page-transition hidden">
+                <div class="text-center p-6">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-4">Quiz Portal</h2>
+                    <p class="text-md text-gray-600 mb-8">
+                        Welcome to the Hifz College Quiz Portal. Test your knowledge and improve your learning!
+                    </p>
+                    <div id="loading-spinner" class="text-emerald-600 mb-6 flex items-center justify-center space-x-2">
+                        <svg class="animate-spin h-5 w-5 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Loading Quiz Link...</span>
+                    </div>
+
+                    <button id="start-quiz-button" onclick="startQuiz()" class="w-full py-4 text-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg transform transition duration-300 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-emerald-500 focus:ring-opacity-50" disabled>
+                        Start Quiz
+                    </button>
+                    <button onclick="showView('login')" class="mt-4 text-sm text-gray-500 hover:text-emerald-600 transition duration-200">
+                        Admin Login
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Admin Login View -->
+            <section id="login-view" class="card page-transition hidden">
+                <h2 class="text-2xl font-bold text-gray-700 mb-6 text-center">Admin Login</h2>
+                <div class="space-y-4">
+                    <input type="email" id="admin-email" placeholder="Email (admin@hifzcollege.com)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 transition duration-150" value="admin@hifzcollege.com">
+                    <input type="password" id="admin-password" placeholder="Password (12345)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 transition duration-150" value="12345">
+                    <p id="login-error" class="text-red-500 text-sm hidden">Invalid credentials. Please try again.</p>
+                    <button onclick="handleLogin()" class="w-full py-3 bg-gray-700 hover:bg-gray-800 text-white font-semibold rounded-xl shadow-md transition duration-300 transform hover:scale-[1.01]">
+                        Login
+                    </button>
+                    <button onclick="showView('home')" class="w-full py-2 text-sm text-gray-500 hover:text-emerald-600 transition duration-200">
+                        &larr; Back to Home
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. Admin Dashboard View -->
+            <section id="admin-view" class="card page-transition hidden">
+                <h2 class="text-2xl font-bold text-gray-700 mb-6 text-center">Admin Dashboard</h2>
+                <div class="space-y-4">
+                    <label for="quiz-link-input" class="block text-sm font-medium text-gray-700">Enter or Update Google Form Quiz Link:</label>
+                    
+                    <!-- Input area for the link -->
+                    <textarea id="quiz-link-input" rows="4" placeholder="Paste the full Google Form URL here (e.g., https://forms.gle/...) " class="w-full p-4 border-2 border-emerald-300 rounded-xl focus:ring-emerald-500 focus:border-emerald-500 transition duration-150 resize-none text-base"></textarea>
+                    
+                    <p id="current-link-display" class="text-sm text-gray-600 break-all p-2 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                        <!-- Content will be populated by JS -->
+                    </p>
+
+                    <button onclick="updateQuizLink()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md transition duration-300 transform hover:scale-[1.01]">
+                        Update Quiz Link
+                    </button>
+                    
+                    <div id="update-message" class="text-sm text-emerald-600 mt-2 hidden text-center font-medium">Link updated successfully!</div>
+
+                    <button onclick="handleLogout()" class="w-full mt-6 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl shadow-md transition duration-300">
+                        Logout
+                    </button>
+                </div>
+            </section>
+
+            <!-- General Message Box for alerts (replaces alert()) -->
+            <div id="message-box" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-xl shadow-2xl max-w-xs w-full text-center">
+                    <p id="message-text" class="text-gray-800 font-medium mb-4"></p>
+                    <button onclick="hideMessage()" class="py-2 px-6 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200">
+                        OK
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 mt-auto bg-white border-t border-gray-200 text-center text-sm text-gray-500">
+        © 2025 Hifz College | Quiz Portal
+    </footer>
+
+    <script type="module">
+        // Import necessary Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Globals & Configuration ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-hifz-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        let db = null;
+        let auth = null;
+        
+        const QUIZ_LINK_DOC_PATH = `artifacts/${appId}/public/data/config/quiz_link`;
+        const DEFAULT_LINK = 'https://forms.gle/sampleinitiallink'; 
+        let currentQuizLink = '';
+
+        // --- Tailwind Custom Classes for Card/Form Styling ---
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'emerald': {
+                            '50': '#f0fdf4',
+                            '100': '#dcfce7',
+                            '200': '#bbf7d0',
+                            '300': '#86efad',
+                            '400': '#4ade80',
+                            '500': '#10b981',
+                            '600': '#059669',
+                            '700': '#047857',
+                            '800': '#065f46',
+                            '900': '#064e3b',
+                            '950': '#022c22',
+                        },
+                    }
+                }
+            }
+        }
+        
+        // --- Core Application Logic ---
+        const VIEWS = {
+            'home': document.getElementById('home-view'),
+            'login': document.getElementById('login-view'),
+            'admin': document.getElementById('admin-view')
+        };
+        const ADMIN_CREDENTIALS = {
+            email: 'admin@hifzcollege.com',
+            password: '12345'
+        };
+        const ADMIN_STATUS_KEY = 'hifz_admin_logged_in';
+        
+        // --- UI Utility Functions ---
+
+        /**
+         * Shows a custom message box (instead of alert())
+         * @param {string} message 
+         */
+        function showMessage(message) {
+            document.getElementById('message-text').textContent = message;
+            document.getElementById('message-box').classList.remove('hidden');
+            document.getElementById('message-box').classList.add('flex');
+        }
+
+        function hideMessage() {
+            document.getElementById('message-box').classList.add('hidden');
+            document.getElementById('message-box').classList.remove('flex');
+        }
+
+        /**
+         * Switches the view with a smooth transition.
+         * @param {string} viewName - 'home', 'login, or 'admin'
+         */
+        function showView(viewName) {
+            const container = document.getElementById('app-container');
+            container.style.minHeight = container.offsetHeight + 'px';
+
+            Object.values(VIEWS).forEach(view => {
+                view.classList.remove('active');
+                view.classList.add('hidden');
+            });
+
+            const nextView = VIEWS[viewName];
+            if (nextView) {
+                nextView.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    nextView.classList.add('active');
+                    container.style.minHeight = 'auto';
+                    
+                    // Specific logic for Admin view setup
+                    if (viewName === 'admin') {
+                        document.getElementById('quiz-link-input').value = currentQuizLink;
+                        document.getElementById('current-link-display').innerHTML = '<strong>Current Link:</strong> <br>' + (currentQuizLink === DEFAULT_LINK ? '<span class="text-red-500">No custom link set. Using default placeholder.</span>' : currentQuizLink);
+                    }
+                }, 50); 
+            }
+        }
+
+        // --- Firestore Communication ---
+
+        async function updateQuizLink() {
+            if (!db) {
+                showMessage("Database connection failed. Cannot save link.");
+                return;
+            }
+
+            const newLink = document.getElementById('quiz-link-input').value.trim();
+            const messageElement = document.getElementById('update-message');
+
+            if (!newLink || !newLink.startsWith('http')) {
+                showMessage("Please enter a valid, complete URL (starting with http:// or https://) for the Google Form link.");
+                return;
+            }
+
+            try {
+                // Save the link to the public Firestore document
+                await setDoc(doc(db, QUIZ_LINK_DOC_PATH), { 
+                    url: newLink,
+                    updatedAt: new Date().toISOString()
+                });
+
+                // currentQuizLink will be updated automatically by the onSnapshot listener
+
+                // Show success message
+                messageElement.classList.remove('hidden');
+                setTimeout(() => {
+                    messageElement.classList.add('hidden');
+                }, 3000);
+
+            } catch (error) {
+                console.error("Error updating quiz link:", error);
+                showMessage("Failed to save link to the database. Please try again.");
+            }
+        }
+
+        function startQuiz() {
+            // Check if link is ready before opening
+            if (currentQuizLink) {
+                window.open(currentQuizLink, '_blank');
+            } else {
+                showMessage("The quiz link is still loading. Please wait a moment.");
+            }
+        }
+        
+        // --- Authentication & Initialization ---
+
+        function handleLogin() {
+            const email = document.getElementById('admin-email').value;
+            const password = document.getElementById('admin-password').value;
+            const errorEl = document.getElementById('login-error');
+
+            if (email === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
+                errorEl.classList.add('hidden');
+                // Use localStorage only to remember admin status for session persistence, not for shared data
+                localStorage.setItem(ADMIN_STATUS_KEY, 'true'); 
+                showView('admin');
+            } else {
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(ADMIN_STATUS_KEY);
+            showMessage("You have been logged out.");
+            showView('home');
+        }
+
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase config is missing.");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Authenticate using the provided custom token or anonymously
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                // Start listening for the quiz link in real-time (Public Data)
+                const linkDocRef = doc(db, QUIZ_LINK_DOC_PATH);
+
+                onSnapshot(linkDocRef, (docSnap) => {
+                    const spinner = document.getElementById('loading-spinner');
+                    const startButton = document.getElementById('start-quiz-button');
+                    const display = document.getElementById('current-link-display');
+
+                    if (docSnap.exists() && docSnap.data().url) {
+                        currentQuizLink = docSnap.data().url;
+                    } else {
+                        // Set default if no link is found in DB
+                        currentQuizLink = DEFAULT_LINK; 
+                        // For the admin, create the initial document if it doesn't exist (optional, but good practice)
+                        if (localStorage.getItem(ADMIN_STATUS_KEY) === 'true') {
+                             // This ensures the admin sees a link to edit right away.
+                             document.getElementById('quiz-link-input').value = DEFAULT_LINK; 
+                        }
+                    }
+
+                    // Update UI elements based on the loaded link
+                    spinner.classList.add('hidden');
+                    startButton.disabled = false;
+                    startButton.textContent = 'Start Quiz';
+
+                    if (display) {
+                         display.innerHTML = '<strong>Current Link:</strong> <br>' + (currentQuizLink === DEFAULT_LINK ? '<span class="text-red-500">No custom link set. Using default placeholder.</span>' : currentQuizLink);
+                    }
+                }, (error) => {
+                    console.error("Firestore Error:", error);
+                    showMessage("Could not load shared quiz link due to a database error.");
+                });
+
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                showMessage("The application failed to connect to the central server.");
+            }
+        }
+
+        // --- Initialization ---
+
+        function init() {
+            // 1. Initialize Firebase and start listening for the shared link
+            initFirebase();
+
+            // 2. Check admin status and set initial view
+            const isAdminLoggedIn = localStorage.getItem(ADMIN_STATUS_KEY) === 'true';
+            
+            if (isAdminLoggedIn) {
+                // If admin is logged in, show admin view (link will update via onSnapshot)
+                showView('admin');
+            } else {
+                // Otherwise, show home view (link loading spinner is visible)
+                showView('home');
+            }
+        }
+
+        // Add CSS for the card layout directly in the script for simplicity
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                .card {
+                    background: white;
+                    border-radius: 1.5rem; /* Large rounded corners */
+                    padding: 1.5rem;
+                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                    border: 1px solid var(--light-green);
+                }
+            </style>
+        `);
+
+        // Start the application after the DOM is fully loaded
+        window.onload = init;
+
+    </script>
+</body>
+</html>
